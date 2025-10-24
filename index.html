@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Historical Places — Simple Project</title>
+  <style>
+    /* Minimal, clean styling */
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --accent:#2b6cb0;
+      --muted:#666;
+      --maxw:1100px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:var(--bg);
+      color:#111;
+      display:flex;
+      justify-content:center;
+      padding:28px 16px;
+    }
+    .wrap{max-width:var(--maxw); width:100%}
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    h1{font-size:1.4rem;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:0.95rem}
+    /* grid */
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+      gap:14px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:10px;
+      box-shadow:0 6px 18px rgba(20,30,50,0.06);
+      overflow:hidden;
+      cursor:pointer;
+      transition:transform .12s ease, box-shadow .12s ease;
+      display:flex;
+      flex-direction:column;
+      height:320px;
+    }
+    .card:hover{ transform:translateY(-6px) }
+    .card img{width:100%;height:160px;object-fit:cover;display:block}
+    .card .body{padding:12px;flex:1;display:flex;flex-direction:column}
+    .card h3{margin:0 0 6px;font-size:1.05rem}
+    .card p{margin:0; color:var(--muted); font-size:0.92rem; flex:1}
+    .card .btn{
+      margin-top:10px;
+      padding:8px 10px;
+      background:transparent;
+      border:1px solid var(--accent);
+      color:var(--accent);
+      border-radius:8px;
+      font-weight:600;
+      cursor:pointer;
+      align-self:flex-start;
+    }
+
+    /* modal/details */
+    .overlay{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      z-index:50;
+    }
+    .overlay.open{display:flex}
+    .modal{
+      width:100%;
+      max-width:860px;
+      max-height:90vh;
+      overflow:auto;
+      background:var(--card);
+      border-radius:12px;
+      box-shadow:0 18px 50px rgba(10,20,40,0.25);
+      padding:18px;
+      position:relative;
+    }
+    .modal .top{
+      display:flex;
+      gap:14px;
+      align-items:flex-start;
+      margin-bottom:12px;
+    }
+    .modal .gallery{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      width:48%;
+    }
+    .modal .gallery img{width:100%;height:120px;object-fit:cover;border-radius:8px}
+    .modal .info{width:52%}
+    .modal h2{margin:0 0 6px}
+    .modal p{color:var(--muted);line-height:1.45}
+    .close-btn{
+      position:absolute;right:12px;top:12px;border:0;background:transparent;font-size:18px;cursor:pointer
+    }
+
+    /* small screens */
+    @media (max-width:640px){
+      .modal .top{flex-direction:column}
+      .modal .gallery,.modal .info{width:100%}
+      .card{height:300px}
+    }
+
+    footer{margin-top:16px;color:var(--muted);font-size:0.9rem;text-align:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div style="width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#2b6cb0,#2bc0e4);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700">HP</div>
+      <div>
+        <h1>Historical Places of India — Simple Demo</h1>
+        <p class="lead">Click any place to see details and more images (vanilla JS).</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="grid" id="placesGrid">
+        <!-- Cards inserted by JS -->
+      </section>
+    </main>
+
+    <footer>
+      Tip: replace placeholder images with real images and update descriptions in the JS `places` array.
+    </footer>
+  </div>
+
+  <!-- Modal / overlay -->
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="close-btn" id="closeBtn" title="Close">✕</button>
+      <div class="top">
+        <div class="gallery" id="modalGallery">
+          <!-- images -->
+        </div>
+        <div class="info">
+          <h2 id="modalTitle"></h2>
+          <p id="modalShort"></p>
+          <p id="modalLong"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Basic data - edit/add entries as you like
+    const places = [
+      {
+        id: 'taj',
+        name: 'Taj Mahal',
+        short: 'Agra — iconic white marble mausoleum built by Shah Jahan.',
+        long: 'Built in the 17th century, the Taj Mahal is a UNESCO World Heritage site and one of India\'s most famous monuments. Known for its symmetrical architecture and white marble inlay work.',
+        images: [
+          'https://via.placeholder.com/640x360?text=Taj+1',
+          'https://via.placeholder.com/640x360?text=Taj+2',
+          'https://via.placeholder.com/640x360?text=Taj+3'
+        ]
+      },
+      {
+        id: 'qutub',
+        name: 'Qutub Minar',
+        short: 'Delhi — towering minaret with intricate carvings.',
+        long: 'Qutub Minar is a 73 m high tower of victory built in the early 13th century. It features bands of inscriptions and delicate stone carvings, and is surrounded by other historic ruins.',
+        images: [
+          'https://via.placeholder.com/640x360?text=Qutub+1',
+          'https://via.placeholder.com/640x360?text=Qutub+2'
+        ]
+      },
+      {
+        id: 'hampi',
+        name: 'Hampi',
+        short: 'Karnataka — ruins of the Vijayanagara Empire with unique boulder-strewn landscapes.',
+        long: 'Hampi was the capital of the Vijayanagara Empire and is celebrated for its large, ruined temple complexes, royal pavilions, and unusual rock formations. It\'s also a UNESCO site.',
+        images: [
+          'https://via.placeholder.com/640x360?text=Hampi+1',
+          'https://via.placeholder.com/640x360?text=Hampi+2',
+          'https://via.placeholder.com/640x360?text=Hampi+3'
+        ]
+      },
+      {
+        id: 'gateway',
+        name: 'Gateway of India',
+        short: 'Mumbai — monumental arch overlooking the Arabian Sea.',
+        long: 'Constructed in the early 20th century, the Gateway of India was built to commemorate the visit of King George V and Queen Mary. It\'s a major tourist landmark in Mumbai.',
+        images: [
+          'https://via.placeholder.com/640x360?text=Gateway+1',
+          'https://via.placeholder.com/640x360?text=Gateway+2'
+        ]
+      }
+    ];
+
+    // Render cards
+    const grid = document.getElementById('placesGrid');
+    places.forEach(place => {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.innerHTML = `
+        <img src="${place.images[0]}" alt="${place.name}">
+        <div class="body">
+          <h3>${place.name}</h3>
+          <p>${place.short}</p>
+          <button class="btn" data-id="${place.id}">View Details</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    // Modal logic
+    const overlay = document.getElementById('overlay');
+    const closeBtn = document.getElementById('closeBtn');
+    const modalGallery = document.getElementById('modalGallery');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalShort = document.getElementById('modalShort');
+    const modalLong = document.getElementById('modalLong');
+
+    function openModal(placeId){
+      const p = places.find(x => x.id === placeId);
+      if(!p) return;
+      modalTitle.textContent = p.name;
+      modalShort.textContent = p.short;
+      modalLong.textContent = p.long;
+
+      // fill gallery
+      modalGallery.innerHTML = '';
+      p.images.forEach(url => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = p.name;
+        modalGallery.appendChild(img);
+      });
+
+      overlay.classList.add('open');
+      overlay.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(){
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+    }
+
+    // Delegate clicks from grid
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn');
+      if(!btn) return;
+      const id = btn.dataset.id;
+      openModal(id);
+    });
+
+    closeBtn.addEventListener('click', closeModal);
+    overlay.addEventListener('click', (e) => {
+      if(e.target === overlay) closeModal();
+    });
+
+    // keyboard: ESC to close
+    window.addEventListener('keydown', (e) => {
+      if(e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+    });
+  </script>
+</body>
+</html>

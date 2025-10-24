@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Project: Historical Places in India</title>
+  <style>
+    /* Minimal CSS */
+    body { font-family: Arial, Helvetica, sans-serif; margin:20px; background:#fbfbf9; color:#222; }
+    .container { max-width:900px; margin:0 auto; }
+    h1 { margin:0 0 6px; font-size:20px; }
+    p.lead { color:#444; margin:0 0 18px; line-height:1.4; }
+
+    .grid { display:flex; flex-wrap:wrap; gap:12px; }
+    .card { background:#fff; border:1px solid #e6e6e6; border-radius:8px; padding:10px; width:calc(50% - 12px); box-sizing:border-box; }
+    .card img.thumb { width:100%; height:140px; object-fit:cover; border-radius:6px; display:block; }
+    .card h3 { margin:8px 0 4px; font-size:16px; }
+    .card small { color:#666; }
+    .card p.short { color:#555; margin:6px 0 8px; font-size:14px; }
+    .card button { padding:8px 10px; border-radius:8px; border:none; cursor:pointer; background:#2b6a78; color:#fff; font-weight:600; }
+
+    /* Modal (very simple) */
+    .overlay { display:none; position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.45); align-items:center; justify-content:center; padding:16px; }
+    .overlay.open { display:flex; }
+    .modal { background:#fff; width:100%; max-width:900px; border-radius:8px; padding:14px; box-sizing:border-box; max-height:88vh; overflow:auto; }
+    .modal .top { display:flex; gap:12px; align-items:flex-start; }
+    .modal img.main { width:60%; height:320px; object-fit:cover; border-radius:6px; }
+    .modal .info { width:40%; }
+    .modal h2 { margin:4px 0; font-size:18px; }
+    .modal small { color:#666; }
+    .modal p { color:#222; line-height:1.5; }
+    .gallery { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+    .gallery img { width:100px; height:70px; object-fit:cover; border-radius:6px; cursor:pointer; border:1px solid #eee; }
+    .close-btn { float:right; background:transparent; border:none; font-size:18px; cursor:pointer; color:#444; }
+
+    @media(max-width:600px){
+      .card { width:100%; }
+      .modal .top { flex-direction:column; }
+      .modal img.main { width:100%; height:220px; }
+      .modal .info { width:100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mini Project: Historical Places in India</h1>
+    <p class="lead">
+      <strong>Title:</strong> Exploring the Historical Places of India<br>
+      <strong>Statement:</strong> This mini project aims to explore and present detailed information about the most significant historical places in India. The project will cover the historical background, architectural features, cultural importance, and tourism relevance of various monuments and heritage sites across the country. By studying these sites, the project seeks to promote awareness of India's rich cultural heritage and emphasize the need for preserving these invaluable landmarks for future generations.
+    </p>
+
+    <div class="grid" id="grid">
+      <!-- Cards inserted by JS -->
+    </div>
+.
+
+  </div>
+
+  <!-- Modal -->
+  <div id="overlay" class="overlay" role="dialog" aria-modal="true">
+    <div class="modal" id="modal">
+      <button class="close-btn" id="closeBtn">✕</button>
+      <div class="top">
+        <img id="mainImg" class="main" src="" alt="Large view">
+        <div class="info">
+          <h2 id="placeTitle">Title</h2>
+          <small id="placeLoc">Location</small>
+          <p id="placeDesc" style="margin-top:10px"></p>
+          <p><strong>Architectural features & Cultural importance:</strong></p>
+          <p id="placeSpec"></p>
+          <div style="margin-top:10px">
+            <a id="moreLink" href="#" target="_blank" style="color:#2b6a78;text-decoration:none;font-weight:600">Read more</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="gallery" id="gallery"></div>
+    </div>
+  </div>
+
+  <script>
+    // Minimal JS: data + render + modal logic
+    const places = [
+      {
+        id:'taj',
+        title:'Taj Mahal',
+        location:'Agra, Uttar Pradesh',
+        thumb:'https://upload.wikimedia.org/wikipedia/commons/d/da/Taj-Mahal.jpg',
+        short:'Ivory-white marble mausoleum built by Shah Jahan in memory of Mumtaz Mahal.',
+        description:'Built between 1632 and 1653, the Taj Mahal is a masterpiece of Mughal architecture.',
+        speciality:'Famous for perfect symmetry, pietra dura inlay work, marble domes, and changing light colors across the day. UNESCO World Heritage Site.',
+        images:[
+          'https://th.bing.com/th/id/OIP.w_WpNoRDfKrXFgukXyiCoQHaEV?w=324&h=190&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3',
+          'https://tse1.mm.bing.net/th/id/OIP.XugpwAfgBzwtTCH_ad4DcwHaFj?rs=1&pid=ImgDetMain&o=7&rm=3',
+          'https://tse2.mm.bing.net/th/id/OIP.jp7s_vK264vzPZveLl88ZQHaLH?w=600&h=900&rs=1&pid=ImgDetMain&o=7&rm=3'
+        ],
+        more:'https://en.wikipedia.org/wiki/Taj_Mahal'
+      },
+      {
+        id:'qutub',
+        title:'Qutub Minar',
+        location:'Delhi',
+        thumb:'https://cdn.pixabay.com/photo/2017/03/19/08/01/qutub-minar-2155776_1280.jpg',
+        short:'Tall brick minaret started in 1192 by Qutb-ud-din Aibak.',
+        description:'The Qutub Minar complex includes ancient tombs, mosque ruins and the Iron Pillar.',
+        speciality:'Red sandstone minaret with detailed inscriptions and decoration; part of the Qutub complex (UNESCO).',
+        images:[
+          'https://res.cloudinary.com/dwzmsvp7f/image/fetch/q_75,f_auto/https://media.insider.in/image/upload/w_800/v1601094512/hsi74o9885tld3fqjtiu.jpg',
+          'https://dynamic-media-cdn.tripadvisor.com/media/photo-o/08/b7/1f/31/qutab-minar.jpg?w=1200&h=1200&s=1',
+          'https://thumbs.dreamstime.com/b/young-woman-sitting-inside-qutub-minar-complex-delhi-india-34190521.jpg'
+        ],
+        more:'https://en.wikipedia.org/wiki/Qutb_Minar'
+      },
+      {
+        id:'amber',
+        title:'Amber Fort',
+        location:'Jaipur, Rajasthan',
+        thumb:'https://wallpaperaccess.com/full/8548945.jpg',
+        short:'Hilltop fortress with palaces and halls.',
+        description:'Amber Fort overlooks Maota Lake and contains Sheesh Mahal (mirror palace).',
+        speciality:'Blend of Rajput & Mughal style, large courtyards and ornate mirror work.',
+        images:[
+          'https://thumbs.dreamstime.com/b/amber-fort-ancient-jaipur-rajasthan-india-50359423.jpg',
+          'https://th.bing.com/th/id/OIP.z9H5kD_cFShvBcR9QGBCmgHaE8?w=285&h=190&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3',
+          'https://th.bing.com/th/id/OIP.fXYpcXg63_nu8ABTxPXJjAHaE2?w=307&h=202&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3'
+        ],
+        more:'https://en.wikipedia.org/wiki/Amber_Fort'
+      },
+      {
+        id:'hampi',
+        title:'Hampi',
+        location:'Karnataka',
+        thumb:'https://h2.gifposter.com/bingImages/VittalaTemple_1920x1080.jpg',
+        short:'Ruined city of the Vijayanagara Empire.',
+        description:'Hampi has extensive temple ruins, royal complexes and a unique boulder landscape.',
+        speciality:'Stone carvings, the Vittala temple complex (stone chariot) and scenic sunrise views.',
+        images:[
+          'https://tse3.mm.bing.net/th/id/OIP.hwyzGicLvplKjfwOhQrKIwHaE8?pid=ImgDet&w=185&h=123&c=7&dpr=1.3&o=7&rm=3',
+          'https://tse2.mm.bing.net/th/id/OIP.IMWk-g-CS5w7AAWhTuLf4QHaE8?pid=ImgDet&w=185&h=123&c=7&dpr=1.3&o=7&rm=3',
+          'https://tse4.mm.bing.net/th/id/OIP.dpRNK_PRw3olSOxiZGN1WAHaE7?pid=ImgDet&w=185&h=123&c=7&dpr=1.3&o=7&rm=3'
+        ],
+        more:'https://en.wikipedia.org/wiki/Hampi'
+      },
+      {
+        id:'konark',
+        title:'Konark Sun Temple',
+        location:'Konark, Odisha',
+        thumb:'https://www.tripvaani.com/wp-content/uploads/2020/05/Konark-Sun-Temple-or-Black-Pagoda-The-Chariot-of-Sun.jpg',
+        short:'13th-century temple shaped like a chariot.',
+        description:'Built in the 13th century, the temple is famous for its stone wheels and sculptures.',
+        speciality:'Detailed stone carvings, chariot wheel motifs — a major example of Kalinga architecture.',
+        images:[
+          'https://tse4.mm.bing.net/th/id/OIP.q3nvd525qVt-D_g_vP_DkgHaEg?w=756&h=460&rs=1&pid=ImgDetMain&o=7&rm=3',
+          'https://th.bing.com/th/id/OIP.uqbWWbBQzloLTHMaknDqUwHaE8?w=270&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3',
+          'https://tse3.mm.bing.net/th/id/OIP.qtu4tICUV-2J2WYurXxz_AHaE9?pid=ImgDet&w=185&h=124&c=7&dpr=1.3&o=7&rm=3'
+        ],
+        more:'https://en.wikipedia.org/wiki/Konark_Sun_Temple'
+      },
+      {
+        id:'ajanta',
+        title:'Ajanta Caves',
+        location:'Maharashtra',
+        thumb:'https://th.bing.com/th/id/OIP.GgehgiqPanxTymyh_vKmZAHaE8?w=272&h=181&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3',
+        short:'Buddhist rock-cut caves with ancient murals.',
+        description:'Caves date from 2nd century BCE to about 480 CE, known for murals and sculptures.',
+        speciality:'Exceptional ancient paintings and sculptures important to Buddhist art history.',
+        images:[
+          'https://tse2.mm.bing.net/th/id/OIP.0qjHr3Ys-wXV4gTeu-_2fAHaFj?pid=ImgDet&w=185&h=138&c=7&dpr=1.3&o=7&rm=3',
+          'https://th.bing.com/th/id/OIP.IjcB52o5G4T5Su88OnmAYAHaFb?w=235&h=180&c=7&r=0&o=7&dpr=1.3&pid=1.7&rm=3',
+          'https://www.tripsavvy.com/thmb/kq8SQCFUkowXQbdV47QTOOKNDeI=/3000x0/filters:no_upscale():max_bytes(150000):strip_icc()/GettyImages-583958200-03a09c835d52423eb2d29dc624412908.jpg'
+        ],
+        more:'https://en.wikipedia.org/wiki/Ajanta_Caves'
+      },
+
+      /* NEW: 4 places from Andhra Pradesh and Telangana */
+      {
+        id:'lepakshi',
+        title:'Lepakshi Temple',
+        location:'Lepakshi, Anantapur District, Andhra Pradesh',
+        thumb:'https://upload.wikimedia.org/wikipedia/commons/3/33/Lepakshi_Nandi.jpg',
+        short:'16th-century Veerabhadra temple known for its hanging pillar and monolithic Nandi.',
+        description:'Lepakshi is famous for its richly carved pillars, painted ceilings and the Vijayanagara-style architecture. The hanging pillar (which slightly floats) and the huge single-stone Nandi are key attractions.',
+        speciality:'Vijayanagara carvings, frescoes on ceilings, the mysterious hanging pillar and a 2.7-metre monolithic Nandi sculpture.',
+        images:[
+          'https://upload.wikimedia.org/wikipedia/commons/3/33/Lepakshi_Nandi.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/6/6b/Lepakshi_ceiling_paintings.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/9/9b/Lepakshi_hanging_pillar.jpg'
+        ],
+        more:'https://en.wikipedia.org/wiki/Lepakshi'
+      },
+      {
+        id:'amaravati',
+        title:'Amaravati Stupa & Museum',
+        location:'Amaravati, Guntur District, Andhra Pradesh',
+        thumb:'https://upload.wikimedia.org/wikipedia/commons/1/1a/Amaravati_Stupa.jpg',
+        short:'Ancient Buddhist stupa site and important archaeological museum.',
+        description:'Amaravati was a major Buddhist centre (c. 2nd century BCE–3rd century CE). The Amaravati Stupa and nearby museum preserve exquisite early Buddhist sculptures and inscriptions.',
+        speciality:'Masterful limestone carvings, Buddhist relics, and an important site for studying early Indian Buddhism and sculpture.',
+        images:[
+          'https://upload.wikimedia.org/wikipedia/commons/1/1a/Amaravati_Stupa.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/8/85/Amaravati_artifacts_museum.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/5/59/Amaravati_votive_stupa.jpg'
+        ],
+        more:'https://en.wikipedia.org/wiki/Amaravati%2C_Andhra_Pradesh'
+      },
+      {
+        id:'charminar',
+        title:'Charminar',
+        location:'Hyderabad, Telangana',
+        thumb:'https://upload.wikimedia.org/wikipedia/commons/5/5c/Charminar_Market.jpg',
+        short:'Iconic 16th-century monument and mosque at the heart of old Hyderabad.',
+        description:'Built in 1591 by Muhammad Quli Qutb Shah, Charminar is an architectural symbol of Hyderabad — four grand arches and minarets stand at its corners overlooking bustling bazaars.',
+        speciality:'Monumental Indo-Islamic architecture, lively bazaars (Laad Bazaar), and cultural significance as the city’s landmark.',
+        images:[
+          'https://upload.wikimedia.org/wikipedia/commons/5/5c/Charminar_Market.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/0/07/Charminar_at_night.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/6/6d/Charminar_side_view.jpg'
+        ],
+        more:'https://en.wikipedia.org/wiki/Charminar'
+      },
+      {
+        id:'golconda',
+        title:'Golconda Fort',
+        location:'Hyderabad, Telangana',
+        thumb:'https://upload.wikimedia.org/wikipedia/commons/7/78/Golconda_Fort.jpg',
+        short:'Massive hill fort famous for its acoustics, bastions and diamond trade history.',
+        description:'Golconda Fort, originally a mud fort, was expanded by the Qutb Shahi dynasty. It played a key role in the region’s defense and was near the famed diamond mines (hence the "Golconda diamonds").',
+        speciality:'Impressive fortifications, acoustic innovations (clap point to signal the entrance), and panoramic views of Hyderabad. Rich historical ties to diamond trade.',
+        images:[
+          'https://upload.wikimedia.org/wikipedia/commons/7/78/Golconda_Fort.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/4/45/Golconda_fort_aerial.jpg',
+          'https://upload.wikimedia.org/wikipedia/commons/2/2f/Golconda_fort_bastion.jpg'
+        ],
+        more:'https://en.wikipedia.org/wiki/Golconda_Fort'
+      }
+    ];
+
+    // Render cards
+    const grid = document.getElementById('grid');
+    places.forEach(p => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.innerHTML = `
+        <img class="thumb" src="${p.thumb}" alt="${p.title}">
+        <h3>${p.title} <small>— ${p.location}</small></h3>
+        <p class="short">${p.short}</p>
+        <button data-id="${p.id}">View Details</button>
+      `;
+      grid.appendChild(div);
+    });
+
+    // Modal elements
+    const overlay = document.getElementById('overlay');
+    const mainImg = document.getElementById('mainImg');
+    const placeTitle = document.getElementById('placeTitle');
+    const placeLoc = document.getElementById('placeLoc');
+    const placeDesc = document.getElementById('placeDesc');
+    const placeSpec = document.getElementById('placeSpec');
+    const gallery = document.getElementById('gallery');
+    const moreLink = document.getElementById('moreLink');
+    const closeBtn = document.getElementById('closeBtn');
+
+    // Open modal function (simple)
+    function openModal(id) {
+      const p = places.find(x => x.id === id);
+      if (!p) return;
+      mainImg.src = p.images[0];
+      placeTitle.textContent = p.title;
+      placeLoc.textContent = p.location;
+      placeDesc.textContent = p.description;
+      placeSpec.textContent = p.speciality;
+      moreLink.href = p.more;
+      gallery.innerHTML = '';
+      p.images.forEach(src => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = p.title;
+        img.addEventListener('click', () => { mainImg.src = src; });
+        gallery.appendChild(img);
+      });
+      overlay.classList.add('open');
+    }
+
+    // Click handlers: buttons open modal
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-id]');
+      if (btn) openModal(btn.dataset.id);
+    });
+
+    // Close modal
+    closeBtn.addEventListener('click', () => overlay.classList.remove('open'));
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') overlay.classList.remove('open'); });
+
+    // Simple fallback for broken images: show text-image
+    document.addEventListener('error', (e) => {
+      const t = e.target;
+      if (t.tagName === 'IMG') {
+        t.src = 'data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"600\" height=\"400\"><rect width=\"100%\" height=\"100%\" fill=\"%23f0f0f0\"/><text x=\"50%\" y=\"50%\" dominant-baseline=\"middle\" text-anchor=\"middle\" fill=\"%23888888\" font-family=\"Arial\" font-size=\"18\">Image not available</text></svg>';
+      }
+    }, true);
+  </script>
+</body>
+</html>
